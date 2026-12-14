@@ -175,6 +175,13 @@ Pindamonhangaba.Antonieta/
 - ✅ Indicadores de estoque
 - ✅ Resumo de beneficiários ativos
 
+### Relatórios
+- ✅ Relatório de Volume de Ração Dispensado por Mês (MVP)
+- ✅ Filtros globais por período inicial/final e categoria (tipo de ração)
+- ✅ Gráficos com Chart.js (volume por mês e participação por tipo de ração)
+- ✅ Tabela responsiva com subtotais mensais e totalizadores por unidade
+- ✅ Exportação em CSV, Excel (XLSX) e PDF
+
 ### Administração
 - ✅ Gestão de usuários
 - ✅ Controle de permissões (comum/administrador)
@@ -259,6 +266,12 @@ A documentação interativa da API (Swagger) está disponível em:
 - `GET /ration-stocks` - Lista estoque de rações
 - `POST /ration-inputs` - Registra entrada de ração
 - `GET /dashboard` - Métricas do dashboard
+
+#### Relatórios
+- `GET /reports/distribution-volume-by-month` - Volume dispensado por mês (JSON)
+- `GET /reports/distribution-volume-by-month/export?format=csv|xlsx|pdf` - Exportação
+- `GET /reports/distribution-summary-by-ration` - Resumo por tipo de ração
+- Dicionário de dados e regras: [`docs/DICIONARIO_RELATORIOS.md`](docs/DICIONARIO_RELATORIOS.md)
 
 ## 🚨 Troubleshooting
 
