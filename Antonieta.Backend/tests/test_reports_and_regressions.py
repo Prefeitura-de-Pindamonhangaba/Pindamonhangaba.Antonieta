@@ -2,8 +2,12 @@
 from datetime import datetime
 import unittest
 
+from sqlalchemy import event
+
 from support import DatabaseTestCase
 from models.distribution_model import Distribution
+from models.ration_stock_model import RationStock
+from services.report_service import ReportService
 
 
 class ReportTests(DatabaseTestCase):
@@ -128,3 +132,87 @@ def TestClientWithoutServerExceptions():
     from fastapi.testclient import TestClient
     from main import app
     return TestClient(app, raise_server_exceptions=False)
+
+
+class ReportValidationTests(DatabaseTestCase):
+    """Filter validation, unit totals and single-query aggregation guarantees."""
+
+    def setUp(self):
+        super().setUp()
+        self.stock_id = self.stock()
+        self.person_id = self.beneficiary()
+        with self.sessions() as db:
+            db.add_all([
+                Distribution(ration_id=self.stock_id, beneficiary_id=self.person_id,
+                             amount=2.5, date=datetime(2026, 1, 15), old=False),
+                Distribution(ration_id=self.stock_id, beneficiary_id=self.person_id,
+                             amount=4, date=datetime(2026, 2, 28, 23, 59), old=False),
+                Distribution(ration_id=self.stock_id, beneficiary_id=self.person_id,
+                             amount=100, date=datetime(2026, 1, 15), old=True),
+            ])
+            db.commit()
+
+    def test_start_date_after_end_date_returns_400(self):
+        response = self.request("GET", "/reports/distribution-volume-by-month"
+                                       "?start_date=2026-02-01&end_date=2026-01-01")
+        self.assertEqual(response.status_code, 400, response.text)
+        self.assertIn("posterior", response.json()["detail"])
+
+    def test_period_longer_than_ten_years_returns_400(self):
+        response = self.request("GET", "/reports/distribution-volume-by-month"
+                                       "?start_date=2010-01-01&end_date=2026-01-01")
+        self.assertEqual(response.status_code, 400, response.text)
+        self.assertIn("10 anos", response.json()["detail"])
+
+    def test_mixing_year_with_date_range_returns_400(self):
+        for endpoint in ("distribution-volume-by-month", "distribution-summary-by-ration"):
+            with self.subTest(endpoint=endpoint):
+                response = self.request("GET", f"/reports/{endpoint}?year=2026&start_date=2026-01-01")
+                self.assertEqual(response.status_code, 400, response.text)
+
+    def test_month_without_year_uses_current_year_in_both_reports(self):
+        current_year = datetime.now().year
+        with self.sessions() as db:
+            db.add(Distribution(ration_id=self.stock_id, beneficiary_id=self.person_id,
+                                amount=7, date=datetime(current_year, 3, 10), old=False))
+            db.commit()
+
+        volume = self.request("GET", "/reports/distribution-volume-by-month?month=3")
+        self.assertEqual(volume.status_code, 200, volume.text)
+        self.assertEqual(volume.json()["summary"]["total_volume"], 7)
+
+        summary = self.request("GET", "/reports/distribution-summary-by-ration?month=3")
+        self.assertEqual(summary.status_code, 200, summary.text)
+        self.assertEqual(summary.json()["summary"]["total_volume"], 7)
+
+    def test_totals_are_grouped_by_unit_and_never_mixed(self):
+        with self.sessions() as db:
+            unit_stock = RationStock(name="Ração fracionada", description="Test", unit="un", stock=10)
+            db.add(unit_stock)
+            db.flush()
+            db.add(Distribution(ration_id=unit_stock.id, beneficiary_id=self.person_id,
+                                amount=3, date=datetime(2026, 1, 20), old=False))
+            db.commit()
+
+        response = self.request("GET", "/reports/distribution-volume-by-month?year=2026")
+        self.assertEqual(response.status_code, 200, response.text)
+        summary = response.json()["summary"]
+        self.assertEqual(summary["totals_by_unit"]["kg"], {"volume": 6.5, "distributions": 2})
+        self.assertEqual(summary["totals_by_unit"]["un"], {"volume": 3.0, "distributions": 1})
+        self.assertEqual(summary["total_volume"], 9.5)
+
+    def test_report_uses_a_single_aggregate_query(self):
+        statements = []
+
+        def capture(conn, cursor, statement, parameters, context, executemany):
+            statements.append(statement)
+
+        event.listen(self.engine, "before_cursor_execute", capture)
+        self.addCleanup(event.remove, self.engine, "before_cursor_execute", capture)
+
+        with self.sessions() as db:
+            report = ReportService(db).get_distribution_volume_by_month(year=2026)
+
+        self.assertEqual(report["summary"]["total_volume"], 6.5)
+        selects = [s for s in statements if s.lstrip().upper().startswith("SELECT")]
+        self.assertEqual(len(selects), 1, selects)

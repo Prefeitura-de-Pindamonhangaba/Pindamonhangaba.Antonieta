@@ -73,6 +73,9 @@ ehthumbs.db     # Windows
 *.sqlite
 *.db
 
+# Local run artifacts (portable PostgreSQL cluster, logs)
+.local/
+
 # Docker
 # Ignore Docker volumes directory if it's in the project root
 # postgres_data/ # Se o volume postgres_data estiver na raiz do backend
