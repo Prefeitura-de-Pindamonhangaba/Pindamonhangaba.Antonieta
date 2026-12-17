@@ -1,18 +1,16 @@
 # Arquitetura
 
-O Antonieta é um único aplicativo Next.js. A interface e a API vivem no mesmo processo e falam com o PostgreSQL que já existe. A connection string em `DATABASE_URL` é o único dado necessário para apontar o sistema ao banco atual.
+O Antonieta é um único aplicativo Next.js. No uso local, `docker compose up` sobe a aplicação e o PostgreSQL. Não há configuração de banco nem de Keycloak.
 
 ## Banco
 
-As tabelas continuam `users`, `beneficiary`, `ration_stock`, `ration_input`, `distribution` e `audit_logs`. As chaves são inteiras, como no banco em produção. O Drizzle lê e grava essas colunas. A aplicação não executa migração na subida e não altera tipos.
+As tabelas continuam `users`, `beneficiary`, `ration_stock`, `ration_input`, `distribution` e `audit_logs`. As chaves são inteiras. Dentro do Compose, a aplicação cria as tabelas que ainda não existem e, se não houver nenhum usuário, grava uma conta local. Um banco já populado não é apagado nem tem colunas alteradas.
 
-`bun run db:init` só cria as tabelas que ainda não existem. Em um banco já populado, o comando não apaga dados.
+Fora do Compose, `DATABASE_URL` aponta para o PostgreSQL desejado.
 
 ## Autenticação
 
-O acesso usa a tabela `users`, senha bcrypt e JWT HS256. As variáveis continuam `SECRET_KEY`, `ALGORITHM` e `ACCESS_TOKEN_EXPIRE_MINUTES`. O papel é lido do banco a cada requisição.
-
-O padrão institucional pede Keycloak no realm `Pindamonhangaba`. Este sistema não usa Keycloak: a identidade já está em `users`, e o pedido foi manter o banco plug and play. `KEYCLOAK_ENABLED` fica `false`. Ligar essa variável faz a leitura de ambiente falhar, para não existir um segundo caminho de login.
+O acesso usa a tabela `users`, senha bcrypt e JWT HS256. O papel é lido do banco a cada requisição. O cookie leva `Secure` apenas em HTTPS, para o endereço local `http://localhost:3000` funcionar.
 
 ## API
 

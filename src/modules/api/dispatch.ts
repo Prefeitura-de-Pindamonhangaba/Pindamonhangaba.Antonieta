@@ -145,7 +145,7 @@ export async function handle(request: Request): Promise<Response> {
 async function loginRoute(ctx: { request: Request }): Promise<Response> {
   const body = await readBody(ctx.request) as Record<string, string>
   const result = await login(String(body.username ?? ''), String(body.password ?? ''), String(body.grant_type ?? ''), metaOf(ctx.request))
-  return json(result, 200, result.access_token)
+  return json(result, 200, result.access_token, ctx.request)
 }
 
 async function meRoute(ctx: { actor: Actor }): Promise<Response> {
@@ -154,9 +154,9 @@ async function meRoute(ctx: { actor: Actor }): Promise<Response> {
   return json({ id: user.id, email: user.email, full_name: user.fullName, role: user.role, created_at: user.createdAt, updated_at: user.updatedAt })
 }
 
-async function refreshRoute(ctx: { actor: Actor }): Promise<Response> {
+async function refreshRoute(ctx: { request: Request; actor: Actor }): Promise<Response> {
   const result = await refresh(ctx.actor.email)
-  return json(result, 200, result.access_token)
+  return json(result, 200, result.access_token, ctx.request)
 }
 
 function logoutRoute(): Response {
@@ -454,11 +454,11 @@ function sameId(routeId: number, bodyId: number): void {
   if (routeId !== bodyId) throw new DomainError('business', 'ID da rota não corresponde ao ID do corpo da requisição')
 }
 
-function json(body: unknown, status = 200, token?: string): Response {
+function json(body: unknown, status = 200, token?: string, request?: Request): Response {
   const response = Response.json(body, { status })
   if (token) {
     const minutes = Number(process.env.ACCESS_TOKEN_EXPIRE_MINUTES || 30)
-    const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
+    const secure = request?.url.startsWith('https:') ? '; Secure' : ''
     response.headers.append('Set-Cookie', `access_token=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${minutes * 60}${secure}`)
   }
   return response

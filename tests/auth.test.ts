@@ -23,6 +23,7 @@ it('returns a usable token without the password hash', async () => {
     expect(authed.status).toBe(200)
     expect((authed.body as { email: string }).email).toBe('user@example.com')
     expect(body.access_token.length).toBeGreaterThan(10)
+    expect(response.headers.get('set-cookie') ?? '').not.toContain('Secure')
   })
 })
 

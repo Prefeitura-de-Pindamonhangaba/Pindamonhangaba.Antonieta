@@ -13,6 +13,8 @@ RUN bun run build
 FROM oven/bun:1 AS runner
 WORKDIR /app
 ENV NODE_ENV=production
+ENV HOSTNAME=0.0.0.0
+ENV PORT=3000
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN groupadd --system --gid 1001 antonieta && useradd --system --uid 1001 --gid antonieta antonieta
 COPY --from=build --chown=antonieta:antonieta /app/public ./public
