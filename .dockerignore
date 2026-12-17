@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+Antonieta.Backend
+Antonieta.Frontend
+Antonieta.Next
+Antonieta.Tests
+demo
+coverage
+*.log
