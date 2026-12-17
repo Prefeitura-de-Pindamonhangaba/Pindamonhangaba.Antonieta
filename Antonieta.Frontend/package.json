@@ -3,12 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node --max-old-space-size=4096 ./node_modules/.bin/nuxt build",
+    "build": "node --max-old-space-size=4096 ./node_modules/nuxt/bin/nuxt.mjs build",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "start": "node .output/server/index.mjs"
+    "start": "node .output/server/index.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "@ant-design/icons-vue": "^7.0.1",
@@ -19,6 +20,7 @@
     "@nuxt/image": "^1.10.0",
     "@nuxt/test-utils": "^3.18.0",
     "@tabler/icons-vue": "^3.34.0",
+    "chart.js": "^4.6.3",
     "eslint": "^9.26.0",
     "naive-ui": "^2.41.0",
     "nuxt": "^3.17.2",
@@ -29,6 +31,7 @@
   },
   "devDependencies": {
     "@vicons/ionicons5": "^0.13.0",
-    "vfonts": "^0.0.3"
+    "vfonts": "^0.0.3",
+    "vitest": "^3.2.4"
   }
 }

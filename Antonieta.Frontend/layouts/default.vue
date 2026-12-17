@@ -61,7 +61,8 @@ import {
   InboxOutlined,
   LogoutOutlined,
   StockOutlined,
-  SettingOutlined
+  SettingOutlined,
+  BarChartOutlined
 } from '@ant-design/icons-vue'
 import { useAuth } from '~/composables/useAuth' // Adjust the import based on your project structure
 
@@ -111,6 +112,12 @@ const mainMenuOptions = computed<MenuOption[]>(() => {
       key: 'ration-stocks',
       icon: renderIcon(StockOutlined),
       path: '/ration_stock'
+    },
+    {
+      label: 'Relatórios',
+      key: 'reports',
+      icon: renderIcon(BarChartOutlined),
+      path: '/reports'
     }
   ]
 
