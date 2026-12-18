@@ -1,7 +1,7 @@
 'use client'
 
-import Image from 'next/image'
 import { useState, type FormEvent } from 'react'
+import { LockOutlined, MailOutlined } from '@/shared/components/icons'
 
 export default function LoginPage() {
   const [error, setError] = useState('')
@@ -29,23 +29,30 @@ export default function LoginPage() {
 
   return (
     <main className="login-screen">
-      <form className="login-card" onSubmit={(event) => void submit(event)}>
-        <Image src="/logo.svg" alt="Projeto Antonieta" width={72} height={72} priority />
-        <h1>Projeto Antonieta</h1>
-        <p>Controle de distribuição de ração de Pindamonhangaba.</p>
-        {error ? <p className="notice" role="alert">{error}</p> : null}
-        <label className="field">
-          <span>E-mail</span>
-          <input name="email" type="email" autoComplete="username" required />
-        </label>
-        <label className="field" style={{ marginTop: 12 }}>
-          <span>Senha</span>
-          <input name="password" type="password" autoComplete="current-password" required />
-        </label>
-        <button type="submit" disabled={pending} style={{ marginTop: 16, width: '100%' }}>
-          {pending ? 'Entrando...' : 'Entrar'}
-        </button>
-      </form>
+      <div className="login-stack">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.svg" alt="Projeto Antonieta" className="login-logo" />
+        <form className="login-card" onSubmit={(event) => void submit(event)}>
+          <label className="field">
+            <span>E-mail<span className="required">*</span></span>
+            <div className="input-icon">
+              <MailOutlined size={14} />
+              <input name="email" type="email" autoComplete="username" placeholder="Digite seu e-mail" required />
+            </div>
+          </label>
+          <label className="field">
+            <span>Senha<span className="required">*</span></span>
+            <div className="input-icon">
+              <LockOutlined size={14} />
+              <input name="password" type="password" autoComplete="current-password" placeholder="Digite sua senha" required />
+            </div>
+          </label>
+          {error ? <p className="notice" role="alert">{error}</p> : null}
+          <button type="submit" className="block" disabled={pending}>
+            {pending ? 'Entrando...' : 'Entrar'}
+          </button>
+        </form>
+      </div>
     </main>
   )
 }

@@ -321,7 +321,7 @@ async function exportRoute(ctx: { url: URL; actor: Actor }): Promise<Response> {
     ? toCsv(report, generatedAt, ctx.actor.fullName)
     : format === 'xlsx'
       ? await toXlsx(report, generatedAt, ctx.actor.fullName, rationName)
-      : toPdf(report, generatedAt, ctx.actor.fullName)
+      : await toPdf(report, generatedAt, ctx.actor.fullName, rationName)
   const type = format === 'csv'
     ? 'text/csv; charset=utf-8'
     : format === 'xlsx'
